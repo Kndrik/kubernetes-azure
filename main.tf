@@ -44,45 +44,31 @@ resource "azurerm_network_interface" "main" {
   }
 }
 
-# resource "azurerm_subnet_network_security_group_association" "main" {
-#   subnet_id                 = azurerm_subnet.internal.id
-#   network_security_group_id = azurerm_network_security_group.main.id
-# }
-
 resource "azurerm_network_interface_security_group_association" "main" {
   network_interface_id      = azurerm_network_interface.main.id
   network_security_group_id = azurerm_network_security_group.main.id
 }
 
-resource "azurerm_virtual_machine" "main" {
-  name ="cl-vm"
-  location = "Spain Central"
+resource "azurerm_linux_virtual_machine" "main" {
+  name = "cl-linux-vm"
   resource_group_name = "rg-group-039"
+  location = "Spain Central"
+  size = "Standard_B2ls_v2"
+  admin_username = "adminuser"
   network_interface_ids = [azurerm_network_interface.main.id]
-  vm_size = "Standard_B2ls_v2"
-
-    storage_image_reference {
+  admin_ssh_key {
+    username   = "adminuser"
+    public_key = file("~/.ssh/id_rsa_azure.pub")
+  }
+  os_disk {
+    caching = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+  source_image_reference {
     publisher = "Canonical"
     offer     = "0001-com-ubuntu-server-jammy"
     sku       = "22_04-lts"
     version   = "latest"
-  }
-  storage_os_disk {
-    name              = "myosdisk1"
-    caching           = "ReadWrite"
-    create_option     = "FromImage"
-    managed_disk_type = "Standard_LRS"
-  }
-  os_profile {
-    computer_name  = "hostname"
-    admin_username = "testadmin"
-    admin_password = "Password1234!"
-  }
-  os_profile_linux_config {
-    disable_password_authentication = false
-  }
-  tags = {
-    environment = "staging"
   }
 }
 
@@ -110,3 +96,10 @@ resource "azurerm_network_security_group" "main" {
     destination_address_prefix = "*"
   }
 }
+
+# resource "azurerm_ssh_public_key" "main" {
+#   name = "cl-ssh-key"
+#   resource_group_name = "rg-group-039"
+#   location = "Spain Central"
+#   public_key = file("~/.ssh/id_rsa_azure.pub")
+# }
