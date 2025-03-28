@@ -37,9 +37,10 @@ resource "azurerm_network_interface" "main" {
   resource_group_name = "rg-group-039"
 
   ip_configuration {
-    name = "VMIPConfig"
+    name = "testconfiguration1"
     subnet_id = azurerm_subnet.internal.id
     private_ip_address_allocation = "Dynamic"
+    public_ip_address_id = azurerm_public_ip.main.id
   }
 }
 
@@ -73,4 +74,11 @@ resource "azurerm_virtual_machine" "main" {
   tags = {
     environment = "staging"
   }
+}
+
+resource "azurerm_public_ip" "main" {
+  name                = "cl-public-ip"
+  location            = "Spain Central"
+  resource_group_name = "rg-group-039"
+  allocation_method   = "Static"
 }
