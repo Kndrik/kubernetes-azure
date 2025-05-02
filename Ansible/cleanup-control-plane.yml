@@ -1,0 +1,5 @@
+- name: Cleanup VM
+  hosts: controlplane
+  become: yes
+  roles:
+    - control-plane-cleanup

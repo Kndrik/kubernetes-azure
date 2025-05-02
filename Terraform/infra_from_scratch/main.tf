@@ -30,25 +30,44 @@ resource "azurerm_subnet" "internal" {
 } 
 
 resource "azurerm_network_interface" "main" {
-  name = "cl-nic"
+  name = "nic-k8s-control-plane"
   location = "Spain Central"
   resource_group_name = "rg-group-039"
 
   ip_configuration {
-    name = "testconfiguration1"
+    name = "configuration1"
     subnet_id = azurerm_subnet.internal.id
     private_ip_address_allocation = "Dynamic"
     public_ip_address_id = azurerm_public_ip.main.id
   }
 }
 
+resource "azurerm_network_interface" "secondary" {
+  name = "nic-k8s-worker"
+  location = "Spain Central"
+  resource_group_name = "rg-group-039"
+
+  ip_configuration {
+    name = "configuration2"
+    subnet_id = azurerm_subnet.internal.id
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id = azurerm_public_ip.secondary.id
+  }
+}
+
+
 resource "azurerm_network_interface_security_group_association" "main" {
   network_interface_id      = azurerm_network_interface.main.id
   network_security_group_id = azurerm_network_security_group.main.id
 }
 
+resource "azurerm_network_interface_security_group_association" "secondary" {
+  network_interface_id      = azurerm_network_interface.secondary.id
+  network_security_group_id = azurerm_network_security_group.main.id
+}
+
 resource "azurerm_linux_virtual_machine" "main" {
-  name = "cl-linux-vm"
+  name = "cl-linux-vm-test-1"
   resource_group_name = "rg-group-039"
   location = "Spain Central"
   size = "Standard_B2ls_v2"
@@ -70,8 +89,38 @@ resource "azurerm_linux_virtual_machine" "main" {
   }
 }
 
+resource "azurerm_linux_virtual_machine" "secondary" {
+  name = "cl-linux-vm-test-2"
+  resource_group_name = "rg-group-039"
+  location = "Spain Central"
+  size = "Standard_B2ls_v2"
+  admin_username = "adminuser"
+  network_interface_ids = [azurerm_network_interface.secondary.id]
+  admin_ssh_key {
+    username   = "adminuser"
+    public_key = file("~/.ssh/id_rsa_azure.pub")
+  }
+  os_disk {
+    caching = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "0001-com-ubuntu-server-jammy"
+    sku       = "22_04-lts"
+    version   = "latest"
+  }
+}
+
 resource "azurerm_public_ip" "main" {
-  name                = "cl-public-ip"
+  name                = "cl-public-ip-control-plane"
+  location            = "Spain Central"
+  resource_group_name = "rg-group-039"
+  allocation_method   = "Static"
+}
+
+resource "azurerm_public_ip" "secondary" {
+  name                = "cl-public-ip-worker"
   location            = "Spain Central"
   resource_group_name = "rg-group-039"
   allocation_method   = "Static"

@@ -1,0 +1,15 @@
+- name: Install containerd
+  apt:
+    name: containerd
+    state: present
+
+- name: Generate default config
+  shell: |
+    mkdir -p /etc/containerd
+    containerd config default > /etc/containerd/config.toml
+
+- name: Restart containerd
+  service:
+    name: containerd
+    state: restarted
+    enabled: yes

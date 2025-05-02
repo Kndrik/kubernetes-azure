@@ -1,0 +1,30 @@
+# - name: Fetch join command script from control plane to control machine
+#   fetch:
+#     src: /tmp/join_command.sh
+#     dest: /tmp/join_command.sh
+#     flat: yes
+#   delegate_to: controlplane
+
+# - name: Copy join command script from control machine to worker node
+#   copy:
+#     src: /tmp/join_command.sh
+#     dest: /tmp/join_command.sh
+#     mode: '0755'
+
+# - name: Run join command
+#   shell: |
+#     chmod +x /tmp/join_command.sh
+#     bash /tmp/join_command.sh
+#   args:
+#     executable: /bin/bash
+
+- name: Copy join script
+  copy:
+    src: /tmp/join_command.sh
+    dest: /tmp/join_command.sh
+    mode: "0755"
+
+- name: Run join script
+  shell: bash /tmp/join_command.sh
+  args:
+    executable: /bin/bash

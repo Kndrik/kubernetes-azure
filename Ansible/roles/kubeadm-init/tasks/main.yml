@@ -1,0 +1,27 @@
+- name: Check if cluster is already initialized
+  stat:
+    path: /etc/kubernetes/admin.conf
+  register: kubeadm_init_check
+
+- name: Initialize the cluster
+  command: kubeadm init
+  register: init_output
+  ignore_errors: true
+  when: not kubeadm_init_check.stat.exists
+
+- name: Copy admin kubeconfig
+  shell: |
+    mkdir -p $HOME/.kube
+    cp /etc/kubernetes/admin.conf $HOME/.kube/config
+    chown $(id -u):$(id -g) $HOME/.kube/config
+
+- name: Save join command
+  shell: |
+    kubeadm token create --print-join-command > /tmp/join_command.sh
+    chmod +x /tmp/join_command.sh
+
+- name: Fetch the join command script to Ansible controller
+  fetch:
+    src: /tmp/join_command.sh
+    dest: /tmp/join_command.sh
+    flat: yes

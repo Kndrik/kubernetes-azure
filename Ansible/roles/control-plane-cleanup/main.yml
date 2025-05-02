@@ -1,0 +1,2 @@
+- name: Cleanup VM
+  command: sudo kubeadm reset -f && sudo rm -rf /etc/cni/net.d $HOME/.kube && sudo systemctl restart containerd

@@ -1,0 +1,19 @@
+- name: Prepare all nodes
+  hosts: all
+  become: yes
+  roles:
+    - common
+    - containerd
+    - kubernetest
+
+- name: Initialize control plane
+  hosts: master
+  become: yes
+  roles:
+    - kubeadm-init
+
+- name: Join worker nodes
+  hosts: workers
+  become: yes
+  roles:
+    - kubeadm-join

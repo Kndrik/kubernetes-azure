@@ -1,0 +1,21 @@
+- name: Disable swap
+  command: swapoff -a
+  become: yes
+
+- name: Comment out swap in fstab
+  replace:
+    path: /etc/fstab
+    regexp: "^([^#].* swap .*)$"
+    replace: '# \1'
+
+- name: Install dependencies
+  apt:
+    name: "{{ packages }}"
+    update_cache: yes
+  vars:
+    packages:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+      - lsb-release
