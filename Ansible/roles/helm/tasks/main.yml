@@ -1,0 +1,18 @@
+- name: Download Helm install script
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+    dest: /tmp/get_helm.sh
+    mode: "0700"
+  become: yes
+
+- name: Run Helm install script
+  ansible.builtin.shell: /tmp/get_helm.sh
+  become: yes
+
+- name: Add Bitnami Helm repository
+  command: helm repo add bitnami https://charts.bitnami.com/bitnami
+  become: yes
+
+- name: Update Helm repositories
+  command: helm repo update
+  become: yes
