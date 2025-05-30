@@ -1,2 +1,2 @@
-ssh_user: user
+ssh_user: adminuser
 ssh_key: "ssh-rsa AAAAB3Nza ... your key here ..."
