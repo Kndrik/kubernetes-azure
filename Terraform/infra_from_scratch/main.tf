@@ -18,7 +18,7 @@ provider "azurerm" {
 resource "azurerm_virtual_network" "main" {
   name = "cl-vnet"
   address_space = ["10.0.0.0/16"]
-  location = "Spain Central"
+  location = "spain central"
   resource_group_name = "rg-group-039"
 }
 
@@ -31,26 +31,26 @@ resource "azurerm_subnet" "internal" {
 
 resource "azurerm_network_interface" "main" {
   name = "nic-k8s-control-plane"
-  location = "Spain Central"
+  location = "spain central"
   resource_group_name = "rg-group-039"
 
   ip_configuration {
     name = "configuration1"
     subnet_id = azurerm_subnet.internal.id
-    private_ip_address_allocation = "Dynamic"
+    private_ip_address_allocation = "dynamic"
     public_ip_address_id = azurerm_public_ip.main.id
   }
 }
 
 resource "azurerm_network_interface" "secondary" {
   name = "nic-k8s-worker"
-  location = "Spain Central"
+  location = "spain central"
   resource_group_name = "rg-group-039"
 
   ip_configuration {
     name = "configuration2"
     subnet_id = azurerm_subnet.internal.id
-    private_ip_address_allocation = "Dynamic"
+    private_ip_address_allocation = "dynamic"
     public_ip_address_id = azurerm_public_ip.secondary.id
   }
 }
@@ -69,20 +69,20 @@ resource "azurerm_network_interface_security_group_association" "secondary" {
 resource "azurerm_linux_virtual_machine" "main" {
   name = "cl-linux-vm-test-1"
   resource_group_name = "rg-group-039"
-  location = "Spain Central"
-  size = "Standard_B2ls_v2"
+  location = "spain central"
+  size = "standard_b2ls_v2"
   admin_username = "adminuser"
   network_interface_ids = [azurerm_network_interface.main.id]
   admin_ssh_key {
     username   = "adminuser"
-    public_key = file("~/.ssh/id_rsa_azure.pub")
+    public_key = file("~/.ssh/id_rsa.pem.pub")
   }
   os_disk {
-    caching = "ReadWrite"
-    storage_account_type = "Standard_LRS"
+    caching = "readwrite"
+    storage_account_type = "standard_lrs"
   }
   source_image_reference {
-    publisher = "Canonical"
+    publisher = "canonical"
     offer     = "0001-com-ubuntu-server-jammy"
     sku       = "22_04-lts"
     version   = "latest"
@@ -92,20 +92,20 @@ resource "azurerm_linux_virtual_machine" "main" {
 resource "azurerm_linux_virtual_machine" "secondary" {
   name = "cl-linux-vm-test-2"
   resource_group_name = "rg-group-039"
-  location = "Spain Central"
-  size = "Standard_B2ls_v2"
+  location = "spain central"
+  size = "standard_b2ls_v2"
   admin_username = "adminuser"
   network_interface_ids = [azurerm_network_interface.secondary.id]
   admin_ssh_key {
     username   = "adminuser"
-    public_key = file("~/.ssh/id_rsa_azure.pub")
+    public_key = file("~/.ssh/id_rsa.pem.pub")
   }
   os_disk {
-    caching = "ReadWrite"
-    storage_account_type = "Standard_LRS"
+    caching = "readwrite"
+    storage_account_type = "standard_lrs"
   }
   source_image_reference {
-    publisher = "Canonical"
+    publisher = "canonical"
     offer     = "0001-com-ubuntu-server-jammy"
     sku       = "22_04-lts"
     version   = "latest"
@@ -114,28 +114,28 @@ resource "azurerm_linux_virtual_machine" "secondary" {
 
 resource "azurerm_public_ip" "main" {
   name                = "cl-public-ip-control-plane"
-  location            = "Spain Central"
+  location            = "spain central"
   resource_group_name = "rg-group-039"
-  allocation_method   = "Static"
+  allocation_method   = "static"
 }
 
 resource "azurerm_public_ip" "secondary" {
   name                = "cl-public-ip-worker"
-  location            = "Spain Central"
+  location            = "spain central"
   resource_group_name = "rg-group-039"
-  allocation_method   = "Static"
+  allocation_method   = "static"
 }
 
 resource "azurerm_network_security_group" "main" {
   name = "cl-security-group"
-  location = "Spain Central"
+  location = "spain central"
   resource_group_name = "rg-group-039"
 
   security_rule {
-    name                       = "SSH"
+    name                       = "ssh"
     priority                   = 1000
-    direction                  = "Inbound"
-    access                     = "Allow"
+    direction                  = "inbound"
+    access                     = "allow"
     protocol                   = "*"
     source_port_range          = "*"
     destination_port_range     = "22"

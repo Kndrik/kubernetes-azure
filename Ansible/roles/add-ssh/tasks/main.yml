@@ -1,0 +1,13 @@
+- name: Ensure .ssh directory exists
+  file:
+    path: "/home/{{ ssh_user }}/.ssh"
+    state: directory
+    mode: '0700'
+    owner: "{{ ssh_user }}"
+    group: "{{ ssh_user }}"
+
+- name: Add public key to authorized_keys 
+  authorized_key:
+    user: "{{ ssh_user }}"
+    key: "{{ ssh_key }}"
+    state: present
