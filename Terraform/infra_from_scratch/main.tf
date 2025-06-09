@@ -143,3 +143,11 @@ resource "azurerm_network_security_group" "main" {
     destination_address_prefix = "*"
   }
 }
+
+resource "azurerm_container_registry" "acr" {
+  name                = "clregistry039"
+  resource_group_name = "rg-group-039"
+  location            = "Spain Central"
+  sku                 = "Standard"
+  admin_enabled       = true
+}
