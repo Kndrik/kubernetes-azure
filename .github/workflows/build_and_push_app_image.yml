@@ -2,13 +2,9 @@ name: Build and Push Laravel App to GitHub Container Registry
 
 on:
   push:
-    branches: [main, master]
-    paths:
-      - "sample-app-master/**"
-  pull_request:
-    branches: [main, master]
-    paths:
-      - "sample-app-master/**"
+    branches: [main]
+    # paths:
+    #   - "sample-app-master/**"
   workflow_dispatch:
 
 env:

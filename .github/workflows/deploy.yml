@@ -1,9 +1,10 @@
 name: Deploy to Kubernetes
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build and Push Laravel App to GitHub Container Registry"]
+    types:
+      - completed
 
 jobs:
   deploy:
