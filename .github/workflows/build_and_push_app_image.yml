@@ -49,7 +49,7 @@ jobs:
           context: ./sample-app-master
           file: ./sample-app-master/Dockerfile
           push: true
-          tags: ${{ steps.meta.outputs.tags }}:latest
+          tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
