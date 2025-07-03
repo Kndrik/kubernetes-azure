@@ -22,6 +22,7 @@ jobs:
       - name: Deploy via SSH
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} '
+            mkdir -p /home/adminuser/sample-app && \
             cd /home/adminuser/sample-app && \
             helm upgrade --install myapp ./myapp \
               --namespace default \
