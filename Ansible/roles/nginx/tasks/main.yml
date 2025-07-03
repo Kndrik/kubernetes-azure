@@ -1,0 +1,36 @@
+- name: Install Nginx
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+  become: yes
+
+- name: Configure Nginx as reverse proxy
+  template:
+    src: nginx-proxy.conf.j2
+    dest: /etc/nginx/sites-available/reverse-proxy
+  notify: Reload Nginx
+  become: yes
+
+- name: Enable reverse proxy site
+  file:
+    src: /etc/nginx/sites-available/reverse-proxy
+    dest: /etc/nginx/sites-enabled/reverse-proxy
+    state: link
+    force: yes
+  notify: Reload Nginx
+  become: yes
+
+- name: Remove default site if exists
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+  become: yes
+
+- name: Ensure Nginx is running
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+  become: yes
