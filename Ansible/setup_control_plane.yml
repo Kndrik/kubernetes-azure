@@ -1,0 +1,6 @@
+- name: Setup control plane
+  hosts: master
+  become: yes
+  roles:
+    - kernel-sysctl
+    - kubeadm-init

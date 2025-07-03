@@ -16,6 +16,7 @@
   hosts: workers
   become: yes
   roles:
+    - kernel-sysctl
     - kubeadm-join
 
 - name: install helm

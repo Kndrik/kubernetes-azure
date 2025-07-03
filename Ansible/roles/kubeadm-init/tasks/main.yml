@@ -4,16 +4,17 @@
   register: kubeadm_init_check
 
 - name: Initialize the cluster
+  # command: kubeadm init --pod-network-cidr=10.244.0.0/16 --cri-socket /run/containerd/containerd.sock --image-repository registry.k8s.io
   command: kubeadm init
   register: init_output
-  ignore_errors: true
+  ignore_errors: false
   when: not kubeadm_init_check.stat.exists
 
 - name: Copy admin kubeconfig
   shell: |
-    mkdir -p $HOME/.kube
-    cp /etc/kubernetes/admin.conf $HOME/.kube/config
-    chown $(id -u):$(id -g) $HOME/.kube/config
+    mkdir -p /home/adminuser/.kube
+    cp /etc/kubernetes/admin.conf /home/adminuser/.kube/config
+    chown $(id -u):$(id -g) /home/adminuser/.kube/config
 
 - name: Save join command
   shell: |
@@ -25,3 +26,10 @@
     src: /tmp/join_command.sh
     dest: /tmp/join_command.sh
     flat: yes
+
+- name: Install Flannel CNI
+  become: yes
+  shell: |
+    kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf

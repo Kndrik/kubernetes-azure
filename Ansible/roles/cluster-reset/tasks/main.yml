@@ -1,0 +1,54 @@
+---
+- name: Reset kubeadm
+  command: kubeadm reset -f
+  ignore_errors: true
+
+- name: Remove CNI config directory
+  file:
+    path: /etc/cni/net.d
+    state: absent
+
+- name: Remove kubelet data
+  file:
+    path: /var/lib/kubelet
+    state: absent
+
+- name: Remove kubernetes manifests and config
+  file:
+    path: /etc/kubernetes
+    state: absent
+
+- name: Remove etcd data directory
+  file:
+    path: /var/lib/etcd
+    state: absent
+
+- name: Remove kubernetes runtime files
+  file:
+    path: /var/run/kubernetes
+    state: absent
+
+- name: Remove user kube config directory
+  file:
+    path: "{{ ansible_env.HOME }}/.kube"
+    state: absent
+
+- name: Restart containerd service
+  systemd:
+    name: containerd
+    state: restarted
+    enabled: true
+  ignore_errors: true
+
+- name: Restart kubelet service
+  systemd:
+    name: kubelet
+    state: restarted
+    enabled: true
+
+- name: Remove CNI interfaces (ignore errors if interfaces don't exist)
+  shell: |
+    ip link delete cni0 || true
+    ip link delete flannel.1 || true
+  args:
+    warn: false 

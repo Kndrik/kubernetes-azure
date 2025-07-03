@@ -1,0 +1,32 @@
+- name: Ensure br_netfilter module is loaded
+  command: modprobe br_netfilter
+  become: yes
+
+- name: Ensure br_netfilter is loaded on boot
+  copy:
+    dest: /etc/modules-load.d/k8s.conf
+    content: |
+      br_netfilter
+  become: yes
+
+- name: Set sysctl params for Kubernetes networking
+  ansible.builtin.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    state: present
+    reload: yes
+  loop:
+    - { name: 'net.bridge.bridge-nf-call-iptables', value: 1 }
+    - { name: 'net.bridge.bridge-nf-call-ip6tables', value: 1 }
+  become: yes
+
+- name: Ensure sysctl params are persistent
+  lineinfile:
+    path: /etc/sysctl.conf
+    regexp: "^{{ item.name }}"
+    line: "{{ item.name }}={{ item.value }}"
+    state: present
+  loop:
+    - { name: 'net.bridge.bridge-nf-call-iptables', value: 1 }
+    - { name: 'net.bridge.bridge-nf-call-ip6tables', value: 1 }
+  become: yes 

@@ -1,0 +1,8 @@
+---
+- name: Reset Kubernetes cluster nodes
+  hosts: master,workers
+  become: true
+  vars:
+    reset_cluster: true
+  roles:
+    - cluster-reset 
