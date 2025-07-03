@@ -7,6 +7,7 @@ on:
       - completed
 
 jobs:
+
   deploy:
     runs-on: ubuntu-latest
 
@@ -19,11 +20,19 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.VM_SSH_KEY }}
 
+      - name: Archive Helm chart
+        run: tar czf myapp.tar.gz myapp
+
+      - name: Copy Helm chart to VM
+        run: |
+          scp -o StrictHostKeyChecking=no myapp.tar.gz ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}:/home/adminuser/sample-app/
+
       - name: Deploy via SSH
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} '
             mkdir -p /home/adminuser/sample-app && \
             cd /home/adminuser/sample-app && \
+            tar xzf myapp.tar.gz && \
             helm upgrade --install myapp ./myapp \
               --namespace default \
               --create-namespace
