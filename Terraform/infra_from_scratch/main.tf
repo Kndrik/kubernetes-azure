@@ -70,7 +70,7 @@ resource "azurerm_linux_virtual_machine" "main" {
   name = "cl-linux-vm-test-1"
   resource_group_name = "rg-group-039"
   location = "Spain Central"
-  size = "Standard_B2ls_v2"
+  size = "Standard_D2s_v3"
   admin_username = "adminuser"
   network_interface_ids = [azurerm_network_interface.main.id]
   admin_ssh_key {
@@ -80,6 +80,7 @@ resource "azurerm_linux_virtual_machine" "main" {
   os_disk {
     caching = "ReadWrite"
     storage_account_type = "Standard_LRS"
+    disk_size_gb = 64
   }
   source_image_reference {
     publisher = "Canonical"

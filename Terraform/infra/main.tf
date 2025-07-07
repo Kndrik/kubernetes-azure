@@ -34,12 +34,12 @@ resource "azurerm_network_security_group" "kubernetes" {
 }
 
 data "azurerm_network_interface" "kub_001" {
-  name                = "nic-vm-kub-001"
+  name                = "nic-k8s-control-plane"
   resource_group_name = "rg-group-039"
 }
 
 data "azurerm_network_interface" "kub_002" {
-  name                = "nic-vm-kub-002"
+  name                = "nic-k8s-worker"
   resource_group_name = "rg-group-039"
 }
 

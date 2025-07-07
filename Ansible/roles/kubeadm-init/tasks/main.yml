@@ -1,31 +1,43 @@
 - name: Check if cluster is already initialized
+  become: yes
   stat:
     path: /etc/kubernetes/admin.conf
   register: kubeadm_init_check
 
 - name: Initialize the cluster
-  # command: kubeadm init --pod-network-cidr=10.244.0.0/16 --cri-socket /run/containerd/containerd.sock --image-repository registry.k8s.io
-  command: kubeadm init
+  become: yes
+  command: kubeadm init --pod-network-cidr=10.244.0.0/16
+  # command: kubeadm init
   register: init_output
   ignore_errors: false
   when: not kubeadm_init_check.stat.exists
 
 - name: Copy admin kubeconfig
+  become: yes
   shell: |
     mkdir -p /home/adminuser/.kube
     cp /etc/kubernetes/admin.conf /home/adminuser/.kube/config
-    chown $(id -u):$(id -g) /home/adminuser/.kube/config
+    chown adminuser:adminuser /home/adminuser/.kube/config
 
 - name: Save join command
+  become: yes
   shell: |
     kubeadm token create --print-join-command > /tmp/join_command.sh
     chmod +x /tmp/join_command.sh
 
 - name: Fetch the join command script to Ansible controller
+  become: yes
   fetch:
     src: /tmp/join_command.sh
     dest: /tmp/join_command.sh
     flat: yes
+
+- name: Wait for API server to become ready
+  become: yes
+  wait_for:
+    port: 6443
+    host: 127.0.0.1
+    timeout: 60
 
 - name: Install Flannel CNI
   become: yes
