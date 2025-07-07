@@ -70,7 +70,7 @@ resource "azurerm_linux_virtual_machine" "main" {
   name = "cl-linux-vm-test-1"
   resource_group_name = "rg-group-039"
   location = "Spain Central"
-  size = "Standard_D2s_v3"
+  size = "Standard_B2ls_v2"
   admin_username = "adminuser"
   network_interface_ids = [azurerm_network_interface.main.id]
   admin_ssh_key {
