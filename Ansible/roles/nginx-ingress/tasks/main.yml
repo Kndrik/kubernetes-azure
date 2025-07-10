@@ -1,45 +1,31 @@
 - name: Add nginx-ingress Helm repository
-  kubernetes.core.helm_repository:
-    name: ingress-nginx
-    repo_url: https://kubernetes.github.io/ingress-nginx
+  command: helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
   become: yes
+  register: helm_repo_result
+  failed_when: helm_repo_result.rc != 0 and "already exists" not in helm_repo_result.stderr
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
 
 - name: Update Helm repositories
-  kubernetes.core.helm_repository_info:
-    name: ingress-nginx
+  command: helm repo update
   become: yes
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
 
 - name: Install nginx-ingress controller
-  kubernetes.core.helm:
-    name: ingress-nginx
-    chart_ref: ingress-nginx/ingress-nginx
-    release_namespace: ingress-nginx
-    create_namespace: yes
-    wait: yes
-    timeout: 300
-    values:
-      controller:
-        service:
-          type: NodePort
-        resources:
-          requests:
-            cpu: 100m
-            memory: 128Mi
-          limits:
-            cpu: 200m
-            memory: 256Mi
+  command: helm install ingress-nginx ingress-nginx/ingress-nginx --namespace ingress-nginx --create-namespace --set controller.service.type=NodePort --set controller.resources.requests.cpu=100m --set controller.resources.requests.memory=128Mi --set controller.resources.limits.cpu=200m --set controller.resources.limits.memory=256Mi --wait --timeout 5m
   become: yes
+  register: helm_install_result
+  failed_when: helm_install_result.rc != 0 and "already exists" not in helm_install_result.stderr
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
 
 - name: Wait for nginx-ingress controller to be ready
-  kubernetes.core.k8s_info:
-    api_version: v1
-    kind: Pod
-    namespace: ingress-nginx
-    label_selectors:
-      - app.kubernetes.io/name=ingress-nginx
-      - app.kubernetes.io/component=controller
-  register: ingress_pods
-  until: ingress_pods.resources | length > 0 and (ingress_pods.resources[0].status.phase == 'Running')
-  retries: 30
+  command: kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=ingress-nginx,app.kubernetes.io/component=controller -n ingress-nginx --timeout=300s
+  become: yes
+  register: wait_result
+  retries: 3
   delay: 10
-  become: yes 
+  until: wait_result.rc == 0
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf 
