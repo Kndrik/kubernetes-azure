@@ -36,3 +36,19 @@ jobs:
               --namespace default \
               --create-namespace
           '
+
+      - name: Get worker node IP
+        run: |
+          WORKER_IP=$(ssh -o StrictHostKeyChecking=no ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} '
+            kubectl get nodes -o wide | grep workernode | awk "{print \$6}"
+          ')
+          echo "WORKER_IP=$WORKER_IP" >> $GITHUB_ENV
+
+      - name: Update hosts file instructions
+        run: |
+          echo "## Hosts File Update Required" >> $GITHUB_STEP_SUMMARY
+          echo "To access your Laravel application, add this line to your local /etc/hosts file:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**${{ env.WORKER_IP }} laravel-app.local**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Then access your app at: **http://laravel-app.local:32555**" >> $GITHUB_STEP_SUMMARY
