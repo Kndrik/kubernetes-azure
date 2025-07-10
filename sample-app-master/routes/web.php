@@ -18,3 +18,8 @@ Route::get('/', function () {
     $value = Counter::sum('count');
     return view('welcome', ['value' => $value]);
 });
+
+Route::get('/health', function () {
+    return response()->json(['status' => 'ok']);
+});
+
