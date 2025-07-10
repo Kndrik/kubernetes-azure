@@ -28,6 +28,24 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "myapp.serviceAccountName" . }}
+      {{- if .Values.mysql.enabled }}
+      initContainers:
+        - name: wait-for-mysql
+          image: mysql:8.0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Waiting for MySQL to be ready..."
+              while ! mysqladmin ping -h"{{ include "myapp.fullname" . }}-mysql" -u"{{ .Values.mysql.auth.username }}" -p"{{ .Values.mysql.auth.password }}" --silent; do
+                echo "MySQL not ready yet, waiting..."
+                sleep 2
+              done
+              echo "MySQL is ready!"
+          env:
+            - name: MYSQL_PWD
+              value: {{ .Values.mysql.auth.password }}
+      {{- end }}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -63,7 +81,7 @@ spec:
             - name: APP_DEBUG
               value: "true"
             - name: APP_ENV
-              value: "production"
+              value: "dev"
           {{- end }}
           {{- with .Values.livenessProbe }}
           livenessProbe:
