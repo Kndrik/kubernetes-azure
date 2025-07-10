@@ -37,11 +37,16 @@ spec:
             - -c
             - |
               echo "Waiting for MySQL to be ready..."
-              while ! mysqladmin ping -h"{{ include "myapp.fullname" . }}-mysql" -u"{{ .Values.mysql.auth.username }}" -p"{{ .Values.mysql.auth.password }}" --silent; do
-                echo "MySQL not ready yet, waiting..."
-                sleep 2
+              for i in {1..30}; do
+                if mysql -h"{{ include "myapp.fullname" . }}-mysql" -u"{{ .Values.mysql.auth.username }}" -p"{{ .Values.mysql.auth.password }}" -e "SELECT 1;" >/dev/null 2>&1; then
+                  echo "MySQL is ready!"
+                  exit 0
+                fi
+                echo "Attempt $i: MySQL not ready yet, waiting..."
+                sleep 5
               done
-              echo "MySQL is ready!"
+              echo "MySQL failed to become ready after 30 attempts"
+              exit 1
           env:
             - name: MYSQL_PWD
               value: {{ .Values.mysql.auth.password }}
