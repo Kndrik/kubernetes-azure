@@ -23,7 +23,7 @@ ENV APACHE_DOCUMENT_ROOT /var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
 RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
-RUN cp /var/www/html/.env.example /var/www/html/.env && \
+RUN cp env.example .env && \
     php artisan key:generate
 
 # Activez le module Apache Rewrite

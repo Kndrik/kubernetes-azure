@@ -9,7 +9,7 @@ replicaCount: 1
 image:
   repository: ghcr.io/kndrik/t-clo-902-par_3/laravel-sample-app
   # This sets the pull policy for images.
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
   # Overrides the image tag whose default is the chart appVersion.
   tag: latest
 
