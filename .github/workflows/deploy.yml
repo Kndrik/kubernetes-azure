@@ -32,7 +32,13 @@ jobs:
             mkdir -p /home/adminuser/sample-app && \
             cd /home/adminuser/sample-app && \
             tar xzf myapp.tar.gz && \
+            kubectl delete job myapp-db-init -n default --ignore-not-found=true && \
+            MYSQL_IP=$(kubectl get service myapp-mysql -n default -o jsonpath="{.spec.clusterIP}") && \
             helm upgrade --install myapp ./myapp \
               --namespace default \
-              --create-namespace
+              --create-namespace \
+              --set image.tag=latest \
+              --set image.pullPolicy=Always \
+              --set podAnnotations.deploy-timestamp="${{ steps.timestamp.outputs.timestamp }}" \
+              --set mysql.host=$MYSQL_IP
           '
