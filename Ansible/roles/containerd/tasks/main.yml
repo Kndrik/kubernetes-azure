@@ -8,6 +8,13 @@
     mkdir -p /etc/containerd
     containerd config default > /etc/containerd/config.toml
 
+- name: Configure SystemdCgroup setting
+  lineinfile:
+    path: /etc/containerd/config.toml
+    regexp: '^\s*SystemdCgroup\s*='
+    line: '  SystemdCgroup = true'
+    state: present
+
 - name: Restart containerd
   service:
     name: containerd
