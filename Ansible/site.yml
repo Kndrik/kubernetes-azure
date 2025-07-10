@@ -24,3 +24,9 @@
   become: yes
   roles:
     - helm
+
+- name: install nginx-ingress controller
+  hosts: master
+  become: yes
+  roles:
+    - nginx-ingress

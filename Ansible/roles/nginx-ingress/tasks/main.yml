@@ -1,0 +1,45 @@
+- name: Add nginx-ingress Helm repository
+  kubernetes.core.helm_repository:
+    name: ingress-nginx
+    repo_url: https://kubernetes.github.io/ingress-nginx
+  become: yes
+
+- name: Update Helm repositories
+  kubernetes.core.helm_repository_info:
+    name: ingress-nginx
+  become: yes
+
+- name: Install nginx-ingress controller
+  kubernetes.core.helm:
+    name: ingress-nginx
+    chart_ref: ingress-nginx/ingress-nginx
+    release_namespace: ingress-nginx
+    create_namespace: yes
+    wait: yes
+    timeout: 300
+    values:
+      controller:
+        service:
+          type: NodePort
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+  become: yes
+
+- name: Wait for nginx-ingress controller to be ready
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Pod
+    namespace: ingress-nginx
+    label_selectors:
+      - app.kubernetes.io/name=ingress-nginx
+      - app.kubernetes.io/component=controller
+  register: ingress_pods
+  until: ingress_pods.resources | length > 0 and (ingress_pods.resources[0].status.phase == 'Running')
+  retries: 30
+  delay: 10
+  become: yes 

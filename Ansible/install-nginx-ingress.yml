@@ -1,0 +1,5 @@
+- name: Install nginx-ingress controller on existing cluster
+  hosts: master
+  become: yes
+  roles:
+    - nginx-ingress 
