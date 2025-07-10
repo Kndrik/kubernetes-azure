@@ -14,27 +14,6 @@ spec:
         app.kubernetes.io/component: database-init
     spec:
       restartPolicy: OnFailure
-      initContainers:
-        - name: wait-for-mysql
-          image: mysql:8.0
-          command:
-            - /bin/sh
-            - -c
-            - |
-              echo "Waiting for MySQL to be ready..."
-              for i in {1..30}; do
-                if mysql -h"{{ include "myapp.fullname" . }}-mysql" -u"{{ .Values.mysql.auth.username }}" -p"{{ .Values.mysql.auth.password }}" -e "SELECT 1;" >/dev/null 2>&1; then
-                  echo "MySQL is ready!"
-                  exit 0
-                fi
-                echo "Attempt $i: MySQL not ready yet, waiting..."
-                sleep 5
-              done
-              echo "MySQL failed to become ready after 30 attempts"
-              exit 1
-          env:
-            - name: MYSQL_PWD
-              value: {{ .Values.mysql.auth.password }}
       containers:
         - name: db-init
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"

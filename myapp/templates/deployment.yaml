@@ -28,29 +28,6 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "myapp.serviceAccountName" . }}
-      {{- if .Values.mysql.enabled }}
-      initContainers:
-        - name: wait-for-mysql
-          image: mysql:8.0
-          command:
-            - /bin/sh
-            - -c
-            - |
-              echo "Waiting for MySQL to be ready..."
-              for i in {1..30}; do
-                if mysql -h"{{ include "myapp.fullname" . }}-mysql" -u"{{ .Values.mysql.auth.username }}" -p"{{ .Values.mysql.auth.password }}" -e "SELECT 1;" >/dev/null 2>&1; then
-                  echo "MySQL is ready!"
-                  exit 0
-                fi
-                echo "Attempt $i: MySQL not ready yet, waiting..."
-                sleep 5
-              done
-              echo "MySQL failed to become ready after 30 attempts"
-              exit 1
-          env:
-            - name: MYSQL_PWD
-              value: {{ .Values.mysql.auth.password }}
-      {{- end }}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
