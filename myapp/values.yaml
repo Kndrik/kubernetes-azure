@@ -29,8 +29,7 @@ mysql:
     rootPassword: app_root_password
   primary:
     persistence:
-      enabled: true
-      size: 1Gi
+      enabled: false  # Disable persistence to avoid storage issues
     resources:
       limits:
         cpu: 500m
