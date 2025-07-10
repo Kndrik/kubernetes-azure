@@ -20,3 +20,24 @@
   echo "Visit http://127.0.0.1:8080 to use your application"
   kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
 {{- end }}
+
+{{- if .Values.mysql.enabled }}
+2. MySQL Database Information (Bitnami):
+   - Database Type: MySQL
+   - Database Host: {{ include "myapp.fullname" . }}-mysql
+   - Database Name: {{ .Values.mysql.auth.database }}
+   - Database User: {{ .Values.mysql.auth.username }}
+   - Database Port: 3306
+
+3. Check database initialization:
+   kubectl get jobs --namespace {{ .Release.Namespace }} {{ include "myapp.fullname" . }}-db-init
+
+4. Check MySQL status:
+   kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name=mysql"
+
+5. View MySQL logs:
+   kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name=mysql"
+
+6. Connect to MySQL:
+   kubectl run --namespace {{ .Release.Namespace }} mysql-client --rm --tty -i --restart='Never' --image docker.io/bitnami/mysql:latest -- mysql -h {{ include "myapp.fullname" . }}-mysql -u {{ .Values.mysql.auth.username }} -p{{ .Values.mysql.auth.password }} {{ .Values.mysql.auth.database }}
+{{- end }}

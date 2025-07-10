@@ -1,0 +1,6 @@
+dependencies:
+- name: mysql
+  repository: https://charts.bitnami.com/bitnami
+  version: 9.3.0
+digest: sha256:d32eb19f672cf2d8f60455823614dccc4927e177045cc185b320c56cc6b4a6df
+generated: "2025-07-11T00:07:39.940022867+02:00"

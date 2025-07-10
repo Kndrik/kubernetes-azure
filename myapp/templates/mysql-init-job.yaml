@@ -1,0 +1,62 @@
+{{- if .Values.mysql.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "myapp.fullname" . }}-db-init
+  labels:
+    {{- include "myapp.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database-init
+spec:
+  template:
+    metadata:
+      labels:
+        {{- include "myapp.labels" . | nindent 8 }}
+        app.kubernetes.io/component: database-init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: db-init
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              # Wait for MySQL to be ready
+              echo "Waiting for MySQL to be ready..."
+              while ! mysqladmin ping -h"{{ include "myapp.fullname" . }}-mysql" -u"{{ .Values.mysql.auth.username }}" -p"{{ .Values.mysql.auth.password }}" --silent; do
+                sleep 2
+              done
+              echo "MySQL is ready!"
+              
+              # Run Laravel migrations
+              php artisan migrate --force
+              
+              echo "Database initialization completed!"
+          env:
+            - name: DB_CONNECTION
+              value: mysql
+            - name: DB_HOST
+              value: {{ include "myapp.fullname" . }}-mysql
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_DATABASE
+              value: {{ .Values.mysql.auth.database }}
+            - name: DB_USERNAME
+              value: {{ .Values.mysql.auth.username }}
+            - name: DB_PASSWORD
+              value: {{ .Values.mysql.auth.password }}
+            - name: APP_KEY
+              value: "base64:DJYTvaRkEZ/YcQsX3TMpB0iCjgme2rhlIOus9A1hnj4="
+            - name: APP_DEBUG
+              value: "true"
+            - name: APP_ENV
+              value: "production"
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+{{- end }} 

@@ -44,6 +44,27 @@ spec:
             - name: http
               containerPort: {{ .Values.service.port }}
               protocol: TCP
+          {{- if .Values.mysql.enabled }}
+          env:
+            - name: DB_CONNECTION
+              value: mysql
+            - name: DB_HOST
+              value: {{ include "myapp.fullname" . }}-mysql
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_DATABASE
+              value: {{ .Values.mysql.auth.database }}
+            - name: DB_USERNAME
+              value: {{ .Values.mysql.auth.username }}
+            - name: DB_PASSWORD
+              value: {{ .Values.mysql.auth.password }}
+            - name: APP_KEY
+              value: "base64:DJYTvaRkEZ/YcQsX3TMpB0iCjgme2rhlIOus9A1hnj4="
+            - name: APP_DEBUG
+              value: "true"
+            - name: APP_ENV
+              value: "production"
+          {{- end }}
           {{- with .Values.livenessProbe }}
           livenessProbe:
             {{- toYaml . | nindent 12 }}
