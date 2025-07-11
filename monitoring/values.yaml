@@ -13,14 +13,11 @@ grafana:
     nodePort: 30000
   ingress:
     enabled: true
-    className: "nginx"
+    ingressClassName: nginx
     annotations:
       kubernetes.io/ingress.class: nginx
     hosts:
-      - host: grafana.local
-        paths:
-          - path: /
-            pathType: Prefix
+      - grafana.local
 
 # Prometheus configuration
 prometheus:
@@ -40,6 +37,13 @@ prometheus:
       requests:
         cpu: 500m
         memory: 1Gi
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    annotations:
+      kubernetes.io/ingress.class: nginx
+    hosts:
+      - prometheus.local
 
 # Alertmanager configuration
 alertmanager:
@@ -53,6 +57,13 @@ alertmanager:
           resources:
             requests:
               storage: 5Gi
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    annotations:
+      kubernetes.io/ingress.class: nginx
+    hosts:
+      - alertmanager.local
 
 # Node Exporter for node metrics
 nodeExporter:

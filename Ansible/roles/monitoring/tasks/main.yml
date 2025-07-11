@@ -1,31 +1,135 @@
 ---
-- name: Add Prometheus Community Helm repository
-  kubernetes.core.helm_repository:
-    name: prometheus-community
-    repo_url: https://prometheus-community.github.io/helm-charts
-  delegate_to: localhost
-
-- name: Update Helm repositories
-  kubernetes.core.helm_repository:
-    name: prometheus-community
+- name: Ensure python3-pip is installed
+  apt:
+    name: python3-pip
     state: present
-  delegate_to: localhost
+  become: yes
 
-- name: Create monitoring namespace
+- name: Ensure kubernetes Python package is installed
+  pip:
+    name: kubernetes
+    state: present
+    executable: pip3
+  become: yes
+
+- name: Check Kubernetes cluster connectivity
+  shell: kubectl cluster-info
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: cluster_info
+  failed_when: cluster_info.rc != 0
+
+- name: Install local-path-provisioner
   kubernetes.core.k8s:
     state: present
-    definition:
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: monitoring
+    src: https://raw.githubusercontent.com/rancher/local-path-provisioner/master/deploy/local-path-storage.yaml
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+
+- name: Set local-path as default StorageClass
+  shell: |
+    kubectl patch storageclass local-path -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: patch_storageclass
+  changed_when: "'patched' in patch_storageclass.stdout or 'configured' in patch_storageclass.stdout"
+  failed_when: patch_storageclass.rc != 0 and 'not patched' not in patch_storageclass.stderr
+
+- name: Check existing Helm repositories
+  shell: helm repo list
+  become: no
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+    HOME: /home/adminuser
+  register: helm_repo_list
+  changed_when: false
+
+- name: Display existing Helm repositories
+  debug:
+    var: helm_repo_list.stdout_lines
+
+- name: Add Prometheus Community Helm repository
+  shell: helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+  become: no
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+    HOME: /home/adminuser
+  register: helm_repo_add
+  changed_when: helm_repo_add.rc == 0
+  failed_when: helm_repo_add.rc != 0 and "already exists" not in helm_repo_add.stderr
+
+- name: Display helm repo add result
+  debug:
+    var: helm_repo_add
+
+- name: Update Helm repositories
+  shell: helm repo update
+  become: no
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+    HOME: /home/adminuser
+  register: helm_repo_update
+  changed_when: helm_repo_update.rc == 0
+
+- name: Display helm repo update result
+  debug:
+    var: helm_repo_update
+
+- name: Verify Prometheus repository is available
+  shell: helm search repo prometheus-community
+  become: no
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+    HOME: /home/adminuser
+  register: helm_search_result
+  changed_when: false
+
+- name: Display search result
+  debug:
+    var: helm_search_result.stdout_lines
+
+- name: Create monitoring namespace
+  shell: kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f - --validate=false
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: namespace_create
+  changed_when: namespace_create.rc == 0
+  failed_when: namespace_create.rc != 0
+
+- name: Check who we are and environment before helm install
+  shell: |
+    whoami
+    echo "---"
+    env | grep -E "(USER|HOME|KUBECONFIG|HELM)"
+    echo "---"
+    helm repo list
+  become: no
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+    HOME: /home/adminuser
+  register: debug_env
+  changed_when: false
+
+- name: Display environment debug info
+  debug:
+    var: debug_env.stdout_lines
+
+- name: Copy monitoring values file to control plane
+  copy:
+    src: "{{ monitoring_values_file }}"
+    dest: /tmp/monitoring-values.yaml
 
 - name: Deploy Prometheus monitoring stack
-  kubernetes.core.helm:
-    name: prometheus
-    chart_ref: prometheus-community/kube-prometheus-stack
-    release_namespace: monitoring
-    values: "{{ lookup('file', monitoring_values_file) | from_yaml }}"
-    state: present
-    wait: yes
-    timeout: "{{ monitoring_timeout | default(300) }}" 
+  shell: |
+    helm install prometheus prometheus-community/kube-prometheus-stack \
+      -f /tmp/monitoring-values.yaml \
+      --namespace monitoring \
+      --create-namespace \
+      --wait \
+      --timeout {{ monitoring_timeout | default(300) }}s
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+    HOME: /home/adminuser
+  register: helm_install
+  changed_when: helm_install.rc == 0
+  failed_when: helm_install.rc != 0 
