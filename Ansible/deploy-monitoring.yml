@@ -1,0 +1,6 @@
+---
+- name: Deploy Prometheus Monitoring Stack
+  hosts: master
+  become: yes
+  roles:
+    - monitoring 

@@ -30,3 +30,9 @@
   become: yes
   roles:
     - nginx-ingress
+
+- name: Deploy monitoring stack
+  hosts: master
+  become: yes
+  roles:
+    - monitoring

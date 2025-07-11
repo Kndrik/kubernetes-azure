@@ -1,0 +1,88 @@
+# Prometheus Community Helm Chart Values
+# Custom configuration for your cluster
+
+# Enable Grafana
+grafana:
+  enabled: true
+  adminPassword: "admin123"  # Change this to a secure password
+  persistence:
+    enabled: true
+    size: 10Gi
+  service:
+    type: NodePort
+    nodePort: 30000
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      kubernetes.io/ingress.class: nginx
+    hosts:
+      - host: grafana.local
+        paths:
+          - path: /
+            pathType: Prefix
+
+# Prometheus configuration
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+# Alertmanager configuration
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    retention: 120h
+    storage:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+# Node Exporter for node metrics
+nodeExporter:
+  enabled: true
+
+# Kube State Metrics for Kubernetes metrics
+kubeStateMetrics:
+  enabled: true
+
+# Pushgateway for batch jobs
+pushgateway:
+  enabled: false
+
+# Service Monitor for your Laravel app
+additionalScrapeConfigs: |
+  - job_name: 'laravel-app'
+    static_configs:
+      - targets: ['myapp:80']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+# ServiceMonitor for Laravel app (alternative approach)
+serviceMonitor:
+  enabled: true
+  additionalServiceMonitors:
+    - name: laravel-app
+      selector:
+        matchLabels:
+          app: myapp
+      endpoints:
+        - port: http
+          path: /metrics
+          interval: 30s 

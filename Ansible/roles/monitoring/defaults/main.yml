@@ -1,0 +1,25 @@
+---
+# Monitoring role default variables
+
+# Path to the monitoring values file
+monitoring_values_file: "{{ playbook_dir }}/../monitoring/values.yaml"
+
+# Monitoring stack configuration
+monitoring_namespace: monitoring
+monitoring_release_name: prometheus
+monitoring_chart: prometheus-community/kube-prometheus-stack
+
+# Timeout for Helm operations (in seconds)
+monitoring_timeout: 300
+
+# Grafana configuration
+grafana_admin_password: "admin123"
+grafana_host: "grafana.local"
+
+# Prometheus configuration
+prometheus_retention: "7d"
+prometheus_storage_size: "10Gi"
+
+# Alertmanager configuration
+alertmanager_retention: "120h"
+alertmanager_storage_size: "5Gi" 
